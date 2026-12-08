@@ -86,7 +86,7 @@ const luceneCommand = defineCommand({
     const ctx = await createContext(args);
     await printCollection(
       ctx,
-      "/v1/document/lucene-search/case-law",
+      "/v1/document/lucene-search/rechtsprechung",
       {
         query: args.query,
         size: asString(args.size),

@@ -688,7 +688,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/v1/document/lucene-search/case-law": {
+  "/v1/document/lucene-search/rechtsprechung": {
     parameters: {
       query?: never;
       header?: never;
@@ -1845,6 +1845,14 @@ export interface components {
        * @example uli
        */
       literaturtyp: string;
+      /** @description Referenz auf ein selbstständiges Literaturdokument */
+      zitierungenLiteraturSelbststaendig?: components["schemas"]["ZitierungLiteraturSelbststaendigSchema"][];
+      /** @description Referenz auf ein unselbstständiges Literaturdokument */
+      zitierungenLiteraturUnselbststaendig?: components["schemas"]["ZitierungLiteraturUnselbststaendigSchema"][];
+      /** @description Referenz auf ein Rechtsprechungsdokument */
+      zitierungenRechtsprechung?: components["schemas"]["ZitierungRechtsprechungSchema"][];
+      /** @description Referenz auf eine Verwaltungsvorschrift */
+      zitierungenVerwaltungsvorschriften?: components["schemas"]["ZitierungVerwaltungsvorschriftSchema"][];
       encoding: components["schemas"]["DocumentEncodingSchema"][];
     };
     LiteratureSchema: {
