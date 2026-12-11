@@ -206,7 +206,7 @@ actually work.
   \`member[].item\` nesting. JSON keeps the envelope, so \`view.next\` and
   \`totalItems\` tell you whether more pages exist.
 - Everything goes to stdout, so the shell decides where it lands: redirect with
-  \`> file\` to save XML, HTML or a ZIP. Binary commands (\`zip\`, \`resource\`) refuse
+  \`> file\` to save XML, HTML, a PDF or a ZIP. Binary commands (\`pdf\`, \`zip\`, \`resource\`) refuse
   to run into a bare terminal, so always redirect or pipe those.
 - Diagnostics — row counts, pagination hints, \`No results.\` — go to stderr, so
   stdout stays pipeable and empty when there is nothing to report.

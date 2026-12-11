@@ -17,6 +17,7 @@ import {
   changelogCommand,
   metadataCommand,
   representationCommand,
+  pdfCommand,
   zipCommand,
   type DocumentKind,
 } from "./factory.ts";
@@ -157,6 +158,7 @@ export const caseLawCommand = defineCommand({
     get: metadataCommand(KIND),
     xml: representationCommand(KIND, "xml"),
     html: representationCommand(KIND, "html"),
+    pdf: pdfCommand(KIND),
     zip: zipCommand(KIND),
     resource: resourceCommand,
     courts: courtsCommand,
