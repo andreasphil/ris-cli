@@ -98,6 +98,29 @@ export function zipCommand(kind: DocumentKind) {
   });
 }
 
+export function pdfCommand(kind: DocumentKind) {
+  return defineCommand({
+    meta: { name: "pdf", description: `${capitalize(kind.noun)} as a PDF` },
+    args: {
+      documentNumber: {
+        type: "positional",
+        description: `Document number, e.g. ${kind.exampleDocumentNumber}`,
+        required: true,
+      },
+      ...globalArgs,
+    },
+    async run({ args }) {
+      requireRedirectedStdout();
+      const ctx = await createContext(args);
+      const data = await ctx.client.bytes({
+        path: `${kind.path}/${encodeURIComponent(args.documentNumber)}.pdf`,
+        accept: "application/pdf",
+      });
+      printBinary(data);
+    },
+  });
+}
+
 /**
  * The API requires both `from` and `to` as date-times. Defaulting to the last 24 hours makes the
  * common "what changed recently?" question a bare command.
