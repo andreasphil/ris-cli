@@ -80,27 +80,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/v1/rechtsprechung/{documentNumber}.zip": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Decision ZIP (XML and attachments)
-     * @description Returns a case law decision, including attachments, as a ZIP archive.
-     */
-    get: operations["getCaseLawDocumentationUnitAsZip"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/rechtsprechung/{documentNumber}.xml": {
+  "/v1/rechtsprechung/{documentNumber}/{fileName}.xml": {
     parameters: {
       query?: never;
       header?: never;
@@ -120,7 +100,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/v1/rechtsprechung/{documentNumber}.pdf": {
+  "/v1/rechtsprechung/{documentNumber}/{fileName}.pdf": {
     parameters: {
       query?: never;
       header?: never;
@@ -140,7 +120,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/v1/rechtsprechung/{documentNumber}.html": {
+  "/v1/rechtsprechung/{documentNumber}/{fileName}.html": {
     parameters: {
       query?: never;
       header?: never;
@@ -152,6 +132,26 @@ export interface paths {
      * @description Renders and returns a case law decision as HTML.
      */
     get: operations["getCaseLawDocumentationUnitAsHtml"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/rechtsprechung/{documentNumber}.zip": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Decision ZIP (XML and attachments)
+     * @description Returns a case law decision, including attachments, as a ZIP archive.
+     */
+    get: operations["getCaseLawDocumentationUnitAsZip"];
     put?: never;
     post?: never;
     delete?: never;
@@ -972,6 +972,14 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    CustomError: {
+      code?: string;
+      message?: string;
+      parameter?: string;
+    };
+    CustomErrorResponse: {
+      errors?: components["schemas"]["CustomError"][];
+    };
     StatisticsApiSchema: {
       legislation: components["schemas"]["StatisticsCountSchema"];
       rechtsprechung: components["schemas"]["StatisticsCountSchema"];
@@ -2274,14 +2282,6 @@ export interface components {
       item: components["schemas"]["AdministrativeDirectiveSearchSchema"];
       textMatches: components["schemas"]["TextMatchSchema"][];
     };
-    CustomError: {
-      code?: string;
-      message?: string;
-      parameter?: string;
-    };
-    CustomErrorResponse: {
-      errors?: components["schemas"]["CustomError"][];
-    };
     /** @description Represents a <a href="https://schema.org/DataCatalog">schema.org/DataCatalog</a>. */
     ZipDataCatalogSchema: {
       /** @example https://schema.org/ */
@@ -2460,6 +2460,15 @@ export interface operations {
           "application/json": components["schemas"]["StatisticsApiSchema"];
         };
       };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
+      };
     };
   };
   searchRechtsprechung: {
@@ -2509,6 +2518,15 @@ export interface operations {
           "application/json": components["schemas"]["CollectionSchemaSearchMemberSchemaCaseLawSearchSchema"];
         };
       };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
+      };
       /** @description Internal Server Error */
       500: {
         headers: {
@@ -2546,6 +2564,15 @@ export interface operations {
         };
         content?: never;
       };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
+      };
     };
   };
   getImage: {
@@ -2580,6 +2607,138 @@ export interface operations {
         };
         content?: never;
       };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
+      };
+    };
+  };
+  getCaseLawDocumentationUnitAsXml: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @example STRE201770751 */
+        documentNumber: string;
+        /** @example STRE201770751 */
+        fileName: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/xml": string;
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
+      };
+    };
+  };
+  getCaseLawDocumentationUnitAsPdf: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @example STRE201770751 */
+        documentNumber: string;
+        /** @example STRE201770751 */
+        fileName: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/pdf": string;
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
+      };
+    };
+  };
+  getCaseLawDocumentationUnitAsHtml: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @example STRE201770751 */
+        documentNumber: string;
+        /** @example STRE201770751 */
+        fileName: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/html": string;
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
+      };
     };
   };
   getCaseLawDocumentationUnitAsZip: {
@@ -2610,95 +2769,14 @@ export interface operations {
         };
         content?: never;
       };
-    };
-  };
-  getCaseLawDocumentationUnitAsXml: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @example STRE201770751 */
-        documentNumber: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/xml": string;
+          "application/json": components["schemas"]["CustomErrorResponse"];
         };
-      };
-      /** @description Not Found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  getCaseLawDocumentationUnitAsPdf: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @example STRE201770751 */
-        documentNumber: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/pdf": string;
-        };
-      };
-      /** @description Not Found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  getCaseLawDocumentationUnitAsHtml: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @example STRE201770751 */
-        documentNumber: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "text/html": string;
-        };
-      };
-      /** @description Not Found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
       };
     };
   };
@@ -2722,6 +2800,15 @@ export interface operations {
           "application/json": components["schemas"]["CourtSearchResult"][];
         };
       };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
+      };
     };
   };
   getChangelogs: {
@@ -2743,6 +2830,15 @@ export interface operations {
         };
         content: {
           "*/*": components["schemas"]["ChangelogResponse"];
+        };
+      };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
     };
@@ -2789,6 +2885,15 @@ export interface operations {
           "application/json": components["schemas"]["CollectionSchemaSearchMemberSchemaLiteratureSearchSchema"];
         };
       };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
+      };
       /** @description Internal Server Error */
       500: {
         headers: {
@@ -2826,6 +2931,15 @@ export interface operations {
         };
         content?: never;
       };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
+      };
     };
   };
   getLiteraturnachweisAsZip: {
@@ -2855,6 +2969,15 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
       };
     };
   };
@@ -2886,6 +3009,15 @@ export interface operations {
         };
         content?: never;
       };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
+      };
     };
   };
   getLiteraturnachweisAsHtml: {
@@ -2916,6 +3048,15 @@ export interface operations {
         };
         content?: never;
       };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
+      };
     };
   };
   getChangelogs_1: {
@@ -2937,6 +3078,15 @@ export interface operations {
         };
         content: {
           "*/*": components["schemas"]["ChangelogResponse"];
+        };
+      };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
     };
@@ -2983,6 +3133,15 @@ export interface operations {
           "application/json": components["schemas"]["CollectionSchemaSearchMemberSchemaLiteratureSearchSchema"];
         };
       };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
+      };
       /** @description Internal Server Error */
       500: {
         headers: {
@@ -3020,6 +3179,15 @@ export interface operations {
         };
         content?: never;
       };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
+      };
     };
   };
   getLiteratureDocumentAsZip: {
@@ -3049,6 +3217,15 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
       };
     };
   };
@@ -3080,6 +3257,15 @@ export interface operations {
         };
         content?: never;
       };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
+      };
     };
   };
   getLiteratureAsHtml: {
@@ -3110,6 +3296,15 @@ export interface operations {
         };
         content?: never;
       };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
+      };
     };
   };
   getChangelogs_2: {
@@ -3131,6 +3326,15 @@ export interface operations {
         };
         content: {
           "*/*": components["schemas"]["ChangelogResponse"];
+        };
+      };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
     };
@@ -3184,13 +3388,13 @@ export interface operations {
           "application/json": components["schemas"]["CollectionSchemaSearchMemberSchemaLegislationExpressionSearchSchema"];
         };
       };
-      /** @description Unprocessable Content */
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
       422: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["CollectionSchemaSearchMemberSchemaLegislationExpressionSearchSchema"];
+          "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
     };
@@ -3243,6 +3447,15 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
       };
     };
   };
@@ -3309,6 +3522,15 @@ export interface operations {
           "text/html": string;
         };
       };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
+      };
     };
   };
   getLegislationSubtypeAsXml: {
@@ -3366,6 +3588,15 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
       };
     };
   };
@@ -3425,6 +3656,15 @@ export interface operations {
         };
         content: {
           "text/html": string;
+        };
+      };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
     };
@@ -3487,6 +3727,15 @@ export interface operations {
         };
         content?: never;
       };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
+      };
     };
   };
   getLegislationSubtypeAsZip: {
@@ -3543,6 +3792,15 @@ export interface operations {
         };
         content?: never;
       };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
+      };
     };
   };
   getChangelogs_3: {
@@ -3564,6 +3822,15 @@ export interface operations {
         };
         content: {
           "*/*": components["schemas"]["ChangelogResponse"];
+        };
+      };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
     };
@@ -3610,6 +3877,15 @@ export interface operations {
           "application/json": components["schemas"]["CollectionSchemaSearchMemberSchemaAbstractDocumentSchema"];
         };
       };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
+      };
       /** @description Internal Server Error */
       500: {
         headers: {
@@ -3650,6 +3926,15 @@ export interface operations {
         };
         content: {
           "*/*": components["schemas"]["CollectionSchemaSearchMemberSchemaAbstractDocumentSchema"];
+        };
+      };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
       /** @description Internal Server Error */
@@ -3694,6 +3979,15 @@ export interface operations {
           "*/*": components["schemas"]["CollectionSchemaSearchMemberSchemaCaseLawSearchSchema"];
         };
       };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
+      };
       /** @description Internal Server Error */
       500: {
         headers: {
@@ -3734,6 +4028,15 @@ export interface operations {
         };
         content: {
           "*/*": components["schemas"]["CollectionSchemaSearchMemberSchemaLiteratureSearchSchema"];
+        };
+      };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
       /** @description Internal Server Error */
@@ -3778,6 +4081,15 @@ export interface operations {
           "*/*": components["schemas"]["CollectionSchemaSearchMemberSchemaLegislationExpressionSearchSchema"];
         };
       };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
+      };
       /** @description Internal Server Error */
       500: {
         headers: {
@@ -3820,6 +4132,15 @@ export interface operations {
           "*/*": components["schemas"]["CollectionSchemaSearchMemberSchemaAdministrativeDirectiveSearchSchema"];
         };
       };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
+      };
       /** @description Internal Server Error */
       500: {
         headers: {
@@ -3847,6 +4168,15 @@ export interface operations {
           "application/ld+json": string;
         };
       };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
+      };
     };
   };
   handleRemovedEndpoint: {
@@ -3865,6 +4195,15 @@ export interface operations {
         };
         content: {
           "*/*": components["schemas"]["CustomErrorResponse"];
+        };
+      };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
     };
@@ -3887,6 +4226,15 @@ export interface operations {
           "*/*": components["schemas"]["CustomErrorResponse"];
         };
       };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
+      };
     };
   };
   getBulkZipLinks: {
@@ -3905,6 +4253,15 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ZipDataCatalogSchema"];
+        };
+      };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
     };
@@ -3929,6 +4286,15 @@ export interface operations {
           "*/*": components["schemas"]["CollectionSchemaLegislationExpressionSearchSchema"];
         };
       };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
+      };
     };
   };
   getArticleVersionsByRevision: {
@@ -3949,6 +4315,15 @@ export interface operations {
         };
         content: {
           "*/*": components["schemas"]["CollectionSchemaArticleVersionSchema"];
+        };
+      };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
     };
@@ -3991,6 +4366,15 @@ export interface operations {
           "application/json": components["schemas"]["CollectionSchemaSearchMemberSchemaAdministrativeDirectiveSearchSchema"];
         };
       };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
+      };
       /** @description Internal Server Error */
       500: {
         headers: {
@@ -4028,6 +4412,15 @@ export interface operations {
         };
         content?: never;
       };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
+      };
     };
   };
   getAdministrativeDirectiveAsZip: {
@@ -4057,6 +4450,15 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
       };
     };
   };
@@ -4088,6 +4490,15 @@ export interface operations {
         };
         content?: never;
       };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
+      };
     };
   };
   getAdministrativeDirectiveAsHtml: {
@@ -4118,6 +4529,15 @@ export interface operations {
         };
         content?: never;
       };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
+      };
     };
   };
   getChangelogs_4: {
@@ -4139,6 +4559,15 @@ export interface operations {
         };
         content: {
           "*/*": components["schemas"]["ChangelogResponse"];
+        };
+      };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
     };

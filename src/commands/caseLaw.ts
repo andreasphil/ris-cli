@@ -28,6 +28,7 @@ const KIND: DocumentKind = {
   path: "/v1/rechtsprechung",
   noun: "court decision",
   exampleDocumentNumber: "STRE201770751",
+  nestedRepresentations: true,
 };
 
 const searchCommand = defineCommand({

@@ -23,6 +23,15 @@ export interface DocumentKind {
   /** Human-readable singular noun for help text. */
   noun: string;
   exampleDocumentNumber: string;
+  /** Representations live at `/{documentNumber}/{documentNumber}.{ext}` instead of `/{documentNumber}.{ext}`. */
+  nestedRepresentations?: boolean;
+}
+
+export function representationPath(kind: DocumentKind, documentNumber: string, extension: string) {
+  const id = encodeURIComponent(documentNumber);
+  return kind.nestedRepresentations
+    ? `${kind.path}/${id}/${id}.${extension}`
+    : `${kind.path}/${id}.${extension}`;
 }
 
 export function metadataCommand(kind: DocumentKind) {
@@ -63,7 +72,7 @@ export function representationCommand(kind: DocumentKind, format: "xml" | "html"
     async run({ args }) {
       const ctx = await createContext(args);
       const body = await ctx.client.text({
-        path: `${kind.path}/${encodeURIComponent(args.documentNumber)}.${format}`,
+        path: representationPath(kind, args.documentNumber, format),
         accept: format === "xml" ? "application/xml" : "text/html",
       });
       writeData(body);
@@ -113,7 +122,7 @@ export function pdfCommand(kind: DocumentKind) {
       requireRedirectedStdout();
       const ctx = await createContext(args);
       const data = await ctx.client.bytes({
-        path: `${kind.path}/${encodeURIComponent(args.documentNumber)}.pdf`,
+        path: representationPath(kind, args.documentNumber, "pdf"),
         accept: "application/pdf",
       });
       printBinary(data);
