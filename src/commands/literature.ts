@@ -18,9 +18,10 @@ import {
 } from "./factory.ts";
 
 const KIND: DocumentKind = {
-  path: "/v1/literature",
+  path: "/v1/literaturnachweise",
   noun: "literature item",
   exampleDocumentNumber: "BJLU075748788",
+  nestedRepresentations: true,
 };
 
 const searchCommand = defineCommand({

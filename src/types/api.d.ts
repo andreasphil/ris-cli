@@ -240,27 +240,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/v1/literaturnachweise/{documentNumber}.zip": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Literaturnachweis ZIP (XML and attachments)
-     * @description Returns all files of a Literaturnachweis as a ZIP archive.
-     */
-    get: operations["getLiteraturnachweisAsZip"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/literaturnachweise/{documentNumber}.xml": {
+  "/v1/literaturnachweise/{documentNumber}/{fileName}.xml": {
     parameters: {
       query?: never;
       header?: never;
@@ -280,7 +260,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/v1/literaturnachweise/{documentNumber}.html": {
+  "/v1/literaturnachweise/{documentNumber}/{fileName}.html": {
     parameters: {
       query?: never;
       header?: never;
@@ -292,6 +272,26 @@ export interface paths {
      * @description Renders and returns a Literaturnachweis as HTML.
      */
     get: operations["getLiteraturnachweisAsHtml"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/literaturnachweise/{documentNumber}.zip": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Literaturnachweis ZIP (XML and attachments)
+     * @description Returns all files of a Literaturnachweis as a ZIP archive.
+     */
+    get: operations["getLiteraturnachweisAsZip"];
     put?: never;
     post?: never;
     delete?: never;
@@ -996,13 +996,13 @@ export interface components {
       /** @example KARE000000000 */
       documentNumber: string;
       /** @example ECLI:DE:FGRLP:1969:0905.IV85.68.0A */
-      ecli: string;
+      ecli: string | null;
       /** @example Überschrift */
       headline?: string;
       /** @example Titelzeile */
-      titleLine?: string;
+      titleLine?: string | null;
       /** @example Sonstiger Langtext */
-      otherLongText?: string;
+      otherLongText?: string | null;
       /** Format: date */
       decisionDate: string;
       /** @example BGH 123/23 */
@@ -1010,19 +1010,23 @@ export interface components {
       /** @example FG */
       courtType?: string;
       /** @example Berlin */
-      location?: string;
+      location?: string | null;
       /** @example Urteil */
       documentType?: string;
       /** @example Leitsatz */
-      outline?: string;
+      outline?: string | null;
       /** @example Gericht */
-      judicialBody?: string;
+      judicialBody?: string | null;
       /** @example LArbG Hamm */
-      courtName?: string;
+      courtName?: string | null;
       /** @example Beispielentscheidung */
       decisionName: string[];
-      /** @example DEV-123 */
-      deviatingDocumentNumber: string[];
+      /**
+       * @example [
+       *       "DEV-123"
+       *     ]
+       */
+      deviatingDocumentNumber: string[] | null;
       encoding: components["schemas"]["DocumentEncodingSchema"][];
       /** @example /v1/rechtsprechung/ECLI:DE:FGRLP:1969:0905.IV85.68.0A */
       "@id": string;
@@ -1062,10 +1066,10 @@ export interface components {
     PartialCollectionViewSchema: {
       /** @example hydra:PartialCollectionView */
       "@type"?: string;
-      first?: string;
-      previous?: string;
-      next?: string;
-      last?: string;
+      first?: string | null;
+      previous?: string | null;
+      next?: string | null;
+      last?: string | null;
     };
     SearchMemberSchemaCaseLawSearchSchema: {
       /** @example SearchResult */
@@ -2017,7 +2021,7 @@ export interface components {
        * @description Textual string indicating a time period in [ISO 8601 time interval format](https://en.wikipedia.org/wiki/ISO_8601#Time_intervals)
        * @example 1998-02-06/..
        */
-      temporalCoverage: string;
+      temporalCoverage: string | null;
       /**
        * @description Amtliche Buchstabenabkürzung, if it exists. Otherwise ris-abkuerzung.
        * @example KakaoV 2003
@@ -2111,7 +2115,7 @@ export interface components {
        * @description Textual string indicating a time period in [ISO 8601 time interval format](https://en.wikipedia.org/wiki/ISO_8601#Time_intervals)
        * @example 1998-02-06/..
        */
-      temporalCoverage: string;
+      temporalCoverage: string | null;
       /**
        * @description Specifies the type of the part of a Legislation Expression.
        * @enum {string}
@@ -2180,7 +2184,7 @@ export interface components {
        * @description Textual string indicating a time period in [ISO 8601 time interval format](https://en.wikipedia.org/wiki/ISO_8601#Time_intervals)
        * @example 1998-02-06/..
        */
-      temporalCoverage: string;
+      temporalCoverage: string | null;
       /**
        * @description Whether the legislation expression is currently in force.
        * @enum {string}
@@ -2299,8 +2303,8 @@ export interface components {
       "@type"?: string;
       /** @description Will always be application/zip. */
       encodingFormat: string;
-      /** @description The url to download the zip file. */
-      contentUrl: string;
+      /** @description The url to download the zip file. Null if no zip file is available. */
+      contentUrl: string | null;
     };
     /** @description Represents <a href="https://schema.org/Dataset">schema.org/Dataset</a>. */
     ZipDataSetSchema: {
@@ -2352,7 +2356,7 @@ export interface components {
        * @description Textual string indicating a time period in [ISO 8601 time interval format](https://en.wikipedia.org/wiki/ISO_8601#Time_intervals)
        * @example 1998-02-06/..
        */
-      temporalCoverage: string;
+      temporalCoverage: string | null;
       encoding?: components["schemas"]["LegislationObjectSchema"][];
       isPartOf?: components["schemas"]["IsPartOfReference"][];
     };
@@ -2434,7 +2438,19 @@ export interface components {
       encoding: components["schemas"]["DocumentEncodingSchema"][];
     };
   };
-  responses: never;
+  responses: {
+    /** @description Too many requests. Wait for the number of seconds given in the Retry-After header before retrying. */
+    TooManyRequests: {
+      headers: {
+        /** @description Number of seconds to wait before sending the next request. */
+        "Retry-After"?: number;
+        [name: string]: unknown;
+      };
+      content: {
+        "application/json": components["schemas"]["CustomErrorResponse"];
+      };
+    };
+  };
   parameters: never;
   requestBodies: never;
   headers: never;
@@ -2469,6 +2485,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   searchRechtsprechung: {
@@ -2527,6 +2544,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
       /** @description Internal Server Error */
       500: {
         headers: {
@@ -2573,6 +2591,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   getImage: {
@@ -2616,6 +2635,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   getCaseLawDocumentationUnitAsXml: {
@@ -2657,6 +2677,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   getCaseLawDocumentationUnitAsPdf: {
@@ -2698,6 +2719,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   getCaseLawDocumentationUnitAsHtml: {
@@ -2739,6 +2761,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   getCaseLawDocumentationUnitAsZip: {
@@ -2778,6 +2801,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   getRechtsprechungCourts: {
@@ -2809,6 +2833,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   getChangelogs: {
@@ -2841,6 +2866,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   searchLiteraturnachweise: {
@@ -2894,6 +2920,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
       /** @description Internal Server Error */
       500: {
         headers: {
@@ -2940,6 +2967,91 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  getLiteraturnachweisAsXml: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @example BJLU075748788 */
+        documentNumber: string;
+        /** @example BJLU075748788 */
+        fileName: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/xml": string;
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
+      };
+      429: components["responses"]["TooManyRequests"];
+    };
+  };
+  getLiteraturnachweisAsHtml: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @example BJLU075748788 */
+        documentNumber: string;
+        /** @example BJLU075748788 */
+        fileName: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/html": string;
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
+      };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   getLiteraturnachweisAsZip: {
@@ -2979,84 +3091,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
-    };
-  };
-  getLiteraturnachweisAsXml: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @example BJLU075748788 */
-        documentNumber: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/xml": string;
-        };
-      };
-      /** @description Not Found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["CustomErrorResponse"];
-        };
-      };
-    };
-  };
-  getLiteraturnachweisAsHtml: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @example BJLU075748788 */
-        documentNumber: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "text/html": string;
-        };
-      };
-      /** @description Not Found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["CustomErrorResponse"];
-        };
-      };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   getChangelogs_1: {
@@ -3089,6 +3124,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   searchLiterature: {
@@ -3142,6 +3178,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
       /** @description Internal Server Error */
       500: {
         headers: {
@@ -3188,6 +3225,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   getLiteratureDocumentAsZip: {
@@ -3227,6 +3265,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   getLiteratureAsXml: {
@@ -3266,6 +3305,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   getLiteratureAsHtml: {
@@ -3305,6 +3345,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   getChangelogs_2: {
@@ -3337,6 +3378,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   searchAndFilterLegislation: {
@@ -3397,6 +3439,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   getLegislation: {
@@ -3441,6 +3484,15 @@ export interface operations {
           "application/json": components["schemas"]["LegislationExpressionSchema"];
         };
       };
+      /** @description Path parameter with an invalid format, e.g. a date that cannot be parsed. The body is empty if the request's Accept header doesn't allow application/json. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
+      };
       /** @description Not Found */
       404: {
         headers: {
@@ -3457,6 +3509,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   getLegislationArticleAsHtml: {
@@ -3513,6 +3566,15 @@ export interface operations {
           "text/html": string;
         };
       };
+      /** @description Path parameter with an invalid format, e.g. a date that cannot be parsed. The body is empty if the request's Accept header doesn't allow application/json. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
+      };
       /** @description Not Found */
       404: {
         headers: {
@@ -3531,6 +3593,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   getLegislationSubtypeAsXml: {
@@ -3582,6 +3645,15 @@ export interface operations {
           "application/xml": string;
         };
       };
+      /** @description Path parameter with an invalid format, e.g. a date that cannot be parsed. The body is empty if the request's Accept header doesn't allow application/json. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
+      };
       /** @description Not Found */
       404: {
         headers: {
@@ -3598,6 +3670,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   getLegislationSubtypeAsHtml: {
@@ -3649,6 +3722,15 @@ export interface operations {
           "text/html": string;
         };
       };
+      /** @description Path parameter with an invalid format, e.g. a date that cannot be parsed. The body is empty if the request's Accept header doesn't allow application/json. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
+      };
       /** @description Not Found */
       404: {
         headers: {
@@ -3667,6 +3749,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   getFile: {
@@ -3720,6 +3803,15 @@ export interface operations {
           "*/*": string;
         };
       };
+      /** @description Path parameter with an invalid format, e.g. a date that cannot be parsed. The body is empty if the request's Accept header doesn't allow application/json. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
+      };
       /** @description Not Found */
       404: {
         headers: {
@@ -3736,6 +3828,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   getLegislationSubtypeAsZip: {
@@ -3785,6 +3878,15 @@ export interface operations {
           "application/zip": components["schemas"]["StreamingResponseBody"];
         };
       };
+      /** @description Path parameter with an invalid format, e.g. a date that cannot be parsed. The body is empty if the request's Accept header doesn't allow application/json. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomErrorResponse"];
+        };
+      };
       /** @description Not Found */
       404: {
         headers: {
@@ -3801,6 +3903,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   getChangelogs_3: {
@@ -3833,6 +3936,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   searchAllDocuments: {
@@ -3886,6 +3990,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
       /** @description Internal Server Error */
       500: {
         headers: {
@@ -3937,6 +4042,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
       /** @description Internal Server Error */
       500: {
         headers: {
@@ -3988,6 +4094,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
       /** @description Internal Server Error */
       500: {
         headers: {
@@ -4039,6 +4146,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
       /** @description Internal Server Error */
       500: {
         headers: {
@@ -4090,6 +4198,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
       /** @description Internal Server Error */
       500: {
         headers: {
@@ -4141,6 +4250,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
       /** @description Internal Server Error */
       500: {
         headers: {
@@ -4159,13 +4269,13 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
-      /** @description OK */
+      /** @description The JSON-LD context */
       200: {
         headers: {
           [name: string]: unknown;
         };
         content: {
-          "application/ld+json": string;
+          "application/ld+json": Record<string, never>;
         };
       };
       /** @description Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json. */
@@ -4177,6 +4287,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   handleRemovedEndpoint: {
@@ -4206,6 +4317,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   handleRemovedEndpoint_1: {
@@ -4235,6 +4347,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   getBulkZipLinks: {
@@ -4264,6 +4377,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   getLegislationExpressionsByArticleRevision: {
@@ -4295,6 +4409,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   getArticleVersionsByRevision: {
@@ -4326,6 +4441,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   searchAdministrativeDirective: {
@@ -4375,6 +4491,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
       /** @description Internal Server Error */
       500: {
         headers: {
@@ -4421,6 +4538,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   getAdministrativeDirectiveAsZip: {
@@ -4460,6 +4578,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   getAdministrativeDirectiveAsXml: {
@@ -4499,6 +4618,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   getAdministrativeDirectiveAsHtml: {
@@ -4538,6 +4658,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
   getChangelogs_4: {
@@ -4570,6 +4691,7 @@ export interface operations {
           "application/json": components["schemas"]["CustomErrorResponse"];
         };
       };
+      429: components["responses"]["TooManyRequests"];
     };
   };
 }
