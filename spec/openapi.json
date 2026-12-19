@@ -2,6 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "RIS API",
+    "description": "Requests are rate limited per client IP address. Requests exceeding the limit receive a 429 Too Many Requests response. Its Retry-After header contains the number of seconds to wait before sending the next request.",
     "contact": {
       "name": "DigitalService GmbH des Bundes",
       "url": "https://digitalservice.bund.de"
@@ -61,6 +62,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         }
       }
@@ -231,6 +235,9 @@
               }
             }
           },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
           "500": {
             "description": "Internal Server Error"
           }
@@ -277,6 +284,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         }
       }
@@ -341,6 +351,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         }
       }
@@ -395,6 +408,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         }
       }
@@ -450,6 +466,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         }
       }
@@ -503,6 +522,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         }
       }
@@ -548,6 +570,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         }
       }
@@ -591,6 +616,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         }
       }
@@ -641,6 +669,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         }
       }
@@ -794,6 +825,9 @@
               }
             }
           },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
           "500": {
             "description": "Internal Server Error"
           }
@@ -840,6 +874,122 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/v1/literaturnachweise/{documentNumber}/{fileName}.xml": {
+      "get": {
+        "tags": ["Literaturnachweise"],
+        "summary": "Literaturnachweis XML",
+        "description": "Returns a Literaturnachweis as XML. This content is used as a source for the HTML endpoint.",
+        "operationId": "getLiteraturnachweisAsXml",
+        "parameters": [
+          {
+            "name": "documentNumber",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "BJLU075748788"
+          },
+          {
+            "name": "fileName",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "BJLU075748788"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/xml": {
+                "schema": {
+                  "type": "string",
+                  "format": "byte"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/v1/literaturnachweise/{documentNumber}/{fileName}.html": {
+      "get": {
+        "tags": ["Literaturnachweise"],
+        "summary": "Literaturnachweis HTML",
+        "description": "Renders and returns a Literaturnachweis as HTML.",
+        "operationId": "getLiteraturnachweisAsHtml",
+        "parameters": [
+          {
+            "name": "documentNumber",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "BJLU075748788"
+          },
+          {
+            "name": "fileName",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "BJLU075748788"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         }
       }
@@ -885,95 +1035,9 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "/v1/literaturnachweise/{documentNumber}.xml": {
-      "get": {
-        "tags": ["Literaturnachweise"],
-        "summary": "Literaturnachweis XML",
-        "description": "Returns a Literaturnachweis as XML. This content is used as a source for the HTML endpoint.",
-        "operationId": "getLiteraturnachweisAsXml",
-        "parameters": [
-          {
-            "name": "documentNumber",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "example": "BJLU075748788"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/xml": {
-                "schema": {
-                  "type": "string",
-                  "format": "byte"
-                }
-              }
-            }
           },
-          "404": {
-            "description": "Not Found"
-          },
-          "422": {
-            "description": "Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CustomErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/literaturnachweise/{documentNumber}.html": {
-      "get": {
-        "tags": ["Literaturnachweise"],
-        "summary": "Literaturnachweis HTML",
-        "description": "Renders and returns a Literaturnachweis as HTML.",
-        "operationId": "getLiteraturnachweisAsHtml",
-        "parameters": [
-          {
-            "name": "documentNumber",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "example": "BJLU075748788"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found"
-          },
-          "422": {
-            "description": "Invalid request parameters. The body is empty if the request's Accept header doesn't allow application/json.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CustomErrorResponse"
-                }
-              }
-            }
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         }
       }
@@ -1024,6 +1088,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         }
       }
@@ -1177,6 +1244,9 @@
               }
             }
           },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
           "500": {
             "description": "Internal Server Error"
           }
@@ -1223,6 +1293,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         }
       }
@@ -1268,6 +1341,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         }
       }
@@ -1313,6 +1389,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         }
       }
@@ -1357,6 +1436,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         }
       }
@@ -1407,6 +1489,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         }
       }
@@ -1570,6 +1655,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         }
       }
@@ -1662,6 +1750,16 @@
               }
             }
           },
+          "400": {
+            "description": "Path parameter with an invalid format, e.g. a date that cannot be parsed. The body is empty if the request's Accept header doesn't allow application/json.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomErrorResponse"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not Found"
           },
@@ -1674,6 +1772,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         }
       }
@@ -1796,6 +1897,16 @@
               }
             }
           },
+          "400": {
+            "description": "Path parameter with an invalid format, e.g. a date that cannot be parsed. The body is empty if the request's Accept header doesn't allow application/json.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomErrorResponse"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not Found",
             "content": {
@@ -1816,6 +1927,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         }
       }
@@ -1929,6 +2043,16 @@
               }
             }
           },
+          "400": {
+            "description": "Path parameter with an invalid format, e.g. a date that cannot be parsed. The body is empty if the request's Accept header doesn't allow application/json.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomErrorResponse"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not Found"
           },
@@ -1941,6 +2065,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         }
       }
@@ -2053,6 +2180,16 @@
               }
             }
           },
+          "400": {
+            "description": "Path parameter with an invalid format, e.g. a date that cannot be parsed. The body is empty if the request's Accept header doesn't allow application/json.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomErrorResponse"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not Found",
             "content": {
@@ -2073,6 +2210,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         }
       }
@@ -2196,6 +2336,16 @@
               }
             }
           },
+          "400": {
+            "description": "Path parameter with an invalid format, e.g. a date that cannot be parsed. The body is empty if the request's Accept header doesn't allow application/json.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomErrorResponse"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not Found"
           },
@@ -2208,6 +2358,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         }
       }
@@ -2311,6 +2464,16 @@
               }
             }
           },
+          "400": {
+            "description": "Path parameter with an invalid format, e.g. a date that cannot be parsed. The body is empty if the request's Accept header doesn't allow application/json.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomErrorResponse"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not Found"
           },
@@ -2323,6 +2486,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         }
       }
@@ -2373,6 +2539,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         }
       }
@@ -2485,6 +2654,9 @@
               }
             }
           },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
           "500": {
             "description": "Internal Server Error"
           }
@@ -2563,6 +2735,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           },
           "500": {
             "description": "Internal Server Error"
@@ -2643,6 +2818,9 @@
               }
             }
           },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
           "500": {
             "description": "Internal Server Error"
           }
@@ -2721,6 +2899,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           },
           "500": {
             "description": "Internal Server Error"
@@ -2801,6 +2982,9 @@
               }
             }
           },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
           "500": {
             "description": "Internal Server Error"
           }
@@ -2880,6 +3064,9 @@
               }
             }
           },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
           "500": {
             "description": "Internal Server Error"
           }
@@ -2892,12 +3079,11 @@
         "operationId": "getContext",
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "The JSON-LD context",
             "content": {
               "application/ld+json": {
                 "schema": {
-                  "type": "string",
-                  "format": "binary"
+                  "type": "object"
                 }
               }
             }
@@ -2911,6 +3097,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         }
       }
@@ -2941,6 +3130,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         },
         "deprecated": true
@@ -2972,6 +3164,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         },
         "deprecated": true
@@ -3001,6 +3196,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         }
       }
@@ -3039,6 +3237,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         }
       }
@@ -3077,6 +3278,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         }
       }
@@ -3186,6 +3390,9 @@
               }
             }
           },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
           "500": {
             "description": "Internal Server Error"
           }
@@ -3232,6 +3439,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         }
       }
@@ -3277,6 +3487,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         }
       }
@@ -3322,6 +3535,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         }
       }
@@ -3366,6 +3582,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         }
       }
@@ -3416,6 +3635,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         }
       }
@@ -3493,7 +3715,7 @@
                 "example": "KARE000000000"
               },
               "ecli": {
-                "type": "string",
+                "type": ["string", "null"],
                 "example": "ECLI:DE:FGRLP:1969:0905.IV85.68.0A"
               },
               "headline": {
@@ -3501,11 +3723,11 @@
                 "example": "Überschrift"
               },
               "titleLine": {
-                "type": "string",
+                "type": ["string", "null"],
                 "example": "Titelzeile"
               },
               "otherLongText": {
-                "type": "string",
+                "type": ["string", "null"],
                 "example": "Sonstiger Langtext"
               },
               "decisionDate": {
@@ -3524,7 +3746,7 @@
                 "example": "FG"
               },
               "location": {
-                "type": "string",
+                "type": ["string", "null"],
                 "example": "Berlin"
               },
               "documentType": {
@@ -3532,15 +3754,15 @@
                 "example": "Urteil"
               },
               "outline": {
-                "type": "string",
+                "type": ["string", "null"],
                 "example": "Leitsatz"
               },
               "judicialBody": {
-                "type": "string",
+                "type": ["string", "null"],
                 "example": "Gericht"
               },
               "courtName": {
-                "type": "string",
+                "type": ["string", "null"],
                 "example": "LArbG Hamm"
               },
               "decisionName": {
@@ -3551,8 +3773,8 @@
                 }
               },
               "deviatingDocumentNumber": {
-                "type": "array",
-                "example": "DEV-123",
+                "type": ["array", "null"],
+                "example": ["DEV-123"],
                 "items": {
                   "type": "string"
                 }
@@ -3649,16 +3871,16 @@
             "example": "hydra:PartialCollectionView"
           },
           "first": {
-            "type": "string"
+            "type": ["string", "null"]
           },
           "previous": {
-            "type": "string"
+            "type": ["string", "null"]
           },
           "next": {
-            "type": "string"
+            "type": ["string", "null"]
           },
           "last": {
-            "type": "string"
+            "type": ["string", "null"]
           }
         }
       },
@@ -5229,7 +5451,7 @@
                 "description": "The work the expression is based on"
               },
               "temporalCoverage": {
-                "type": "string",
+                "type": ["string", "null"],
                 "description": "Textual string indicating a time period in [ISO 8601 time interval format](https://en.wikipedia.org/wiki/ISO_8601#Time_intervals)\n",
                 "example": "1998-02-06/.."
               },
@@ -5389,7 +5611,7 @@
             "example": "Beginn der Rechtsfähigkeit"
           },
           "temporalCoverage": {
-            "type": "string",
+            "type": ["string", "null"],
             "description": "Textual string indicating a time period in [ISO 8601 time interval format](https://en.wikipedia.org/wiki/ISO_8601#Time_intervals)\n",
             "example": "1998-02-06/.."
           },
@@ -5484,7 +5706,7 @@
             "example": "eli/bund/bgbl-1/1975/s1760/1998-01-29/10/deu"
           },
           "temporalCoverage": {
-            "type": "string",
+            "type": ["string", "null"],
             "description": "Textual string indicating a time period in [ISO 8601 time interval format](https://en.wikipedia.org/wiki/ISO_8601#Time_intervals)\n",
             "example": "1998-02-06/.."
           },
@@ -5760,8 +5982,8 @@
             "description": "Will always be application/zip."
           },
           "contentUrl": {
-            "type": "string",
-            "description": "The url to download the zip file."
+            "type": ["string", "null"],
+            "description": "The url to download the zip file. Null if no zip file is available."
           }
         },
         "required": ["contentUrl", "encodingFormat"]
@@ -5848,7 +6070,7 @@
             "example": "§ 1"
           },
           "temporalCoverage": {
-            "type": "string",
+            "type": ["string", "null"],
             "description": "Textual string indicating a time period in [ISO 8601 time interval format](https://en.wikipedia.org/wiki/ISO_8601#Time_intervals)\n",
             "example": "1998-02-06/.."
           },
@@ -6023,6 +6245,28 @@
           "referenceNumbers",
           "references"
         ]
+      }
+    },
+    "responses": {
+      "TooManyRequests": {
+        "description": "Too many requests. Wait for the number of seconds given in the Retry-After header before retrying.",
+        "headers": {
+          "Retry-After": {
+            "description": "Number of seconds to wait before sending the next request.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "example": 30
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/CustomErrorResponse"
+            }
+          }
+        }
       }
     }
   }
