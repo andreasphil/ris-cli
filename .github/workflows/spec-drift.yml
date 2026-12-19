@@ -94,4 +94,3 @@ jobs:
           if [ -n "$issue" ]; then
             gh issue close "$issue" --comment "The vendored spec matches the published spec again."
           fi
-
