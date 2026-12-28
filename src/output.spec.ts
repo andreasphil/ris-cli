@@ -77,7 +77,7 @@ describe("output", () => {
     });
 
     // The API emits "Decision" for case law, not "CaseLaw".
-    it.each(["Decision", "Legislation", "Literature", "AdministrativeDirective"])(
+    it.each(["Decision", "Legislation", "Literature"])(
       "recognises the %s discriminator the API actually sends",
       (kind) => {
         expect(columnsFor([{ "@type": kind }])).toBe(COLUMNS[kind]);

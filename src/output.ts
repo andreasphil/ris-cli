@@ -147,14 +147,6 @@ export const COLUMNS: Record<string, Column[]> = {
     },
     { header: "title", get: (row) => row.headline || row.alternativeHeadline },
   ],
-  AdministrativeDirective: [
-    { header: "document number", get: "documentNumber" },
-    { header: "type", get: "documentType", maxWidth: 12 },
-    { header: "reference numbers", get: "referenceNumbers", maxWidth: 20 },
-    { header: "in force from", get: "entryIntoForceDate" },
-    { header: "authority", get: "legislationAuthority", maxWidth: 20 },
-    { header: "title", get: "headline" },
-  ],
   Court: [
     { header: "short name", get: "id", maxWidth: 24 },
     { header: "decisions", get: "count" },
@@ -197,8 +189,7 @@ const MIXED_COLUMNS: Column[] = [
   },
   {
     header: "date",
-    get: (row) =>
-      row.decisionDate ?? row.temporalCoverage ?? row.entryIntoForceDate ?? row.yearsOfPublication,
+    get: (row) => row.decisionDate ?? row.temporalCoverage ?? row.yearsOfPublication,
     maxWidth: 23,
   },
   {
