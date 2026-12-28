@@ -2,7 +2,6 @@ import { defineCommand, runCommand, showUsage, type CommandDef } from "citty";
 import { ApiError, DryRunComplete } from "./client.ts";
 import { caseLawCommand } from "./commands/caseLaw.ts";
 import { configCommand } from "./commands/config.ts";
-import { directiveCommand } from "./commands/directive.ts";
 import {
   bulkLinksCommand,
   luceneCommand,
@@ -21,9 +20,7 @@ const main: CommandDef = defineCommand({
   meta: {
     name: "ris",
     version: VERSION,
-    description:
-      "Query the RIS API: German federal legislation, court decisions, literature and " +
-      "administrative directives.",
+    description: "Query the RIS API: German federal legislation, court decisions and literature.",
   },
   subCommands: {
     search: searchCommand,
@@ -31,7 +28,6 @@ const main: CommandDef = defineCommand({
     "case-law": caseLawCommand,
     legislation: legislationCommand,
     literature: literatureCommand,
-    directive: directiveCommand,
     stats: statsCommand,
     "bulk-links": bulkLinksCommand,
     config: configCommand,

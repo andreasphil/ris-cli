@@ -18,8 +18,7 @@ type ZipDataCatalogSchema = components["schemas"]["ZipDataCatalogSchema"];
 export const searchCommand = defineCommand({
   meta: {
     name: "search",
-    description:
-      "Search across every document kind (case law, legislation, literature, directives)",
+    description: "Search across every document kind (case law, legislation, literature)",
   },
   args: {
     terms: {

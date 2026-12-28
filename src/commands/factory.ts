@@ -14,7 +14,7 @@ import type { components } from "../types/api.d.ts";
 type ChangelogResponse = components["schemas"]["ChangelogResponse"];
 
 /**
- * Verbs that are identical across all four document kinds: metadata, XML, HTML and changelog. Only
+ * Verbs that are identical across the document kinds: metadata, XML, HTML and changelog. Only
  * the base path and the example document number differ.
  */
 export interface DocumentKind {

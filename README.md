@@ -2,7 +2,7 @@
 
 **Unofficial CLI for the [NeuRIS Portal API](https://docs.rechtsinformationen.bund.de/)**
 
-- 🔍 Searches legislation, court decisions, literature, and directives
+- 🔍 Searches legislation, court decisions, and literature
 - 📜 Accepts an ELI as a work, an expression, a manifestation, URL, or the abbreviation of a law
 - 🔐 Profiles for local, staging, and testphase, with credentials referenced from 1Password
 - 🧰 Output as table when running an interactive session, or JSON when piped

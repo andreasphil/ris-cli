@@ -115,8 +115,8 @@ name: ${SKILL_NAME}
 description: >-
   Query German federal law with the \`ris\` command line client for the RIS API
   (rechtsinformationen.bund.de) — legislation (Gesetze), court decisions
-  (Rechtsprechung), legal literature and administrative directives. Use when a task
-  needs the text, metadata, XML or HTML of a German federal law or court ruling,
+  (Rechtsprechung) and legal literature. Use when a task needs the text,
+  metadata, XML or HTML of a German federal law or court ruling,
   when resolving an ELI or a law abbreviation such as BGB or IVSG, when searching
   case law by court, file number or ECLI, or whenever a \`ris\` command appears in
   the conversation.
@@ -125,7 +125,7 @@ description: >-
 # ris — command line client for the RIS API
 
 \`ris\` queries the RIS API (rechtsinformationen.bund.de): German federal
-legislation, court decisions, literature and administrative directives. It exists so
+legislation, court decisions and literature. It exists so
 you do not have to remember endpoint paths, assemble nine-segment ELIs by hand, or
 retype base URLs and credentials.
 
@@ -161,13 +161,13 @@ change legal data — the only commands that write anything are \`ris config set
 
 ## Concepts
 
-### Four document kinds, one set of verbs
+### Three document kinds, one set of verbs
 
-\`case-law\` (\`cl\`), \`legislation\` (\`leg\`), \`literature\` (\`lit\`) and
-\`directive\` (\`ad\`) all support \`search\`, \`lucene\`, \`get\`, \`xml\`, \`html\`
+\`case-law\` (\`cl\`), \`legislation\` (\`leg\`) and \`literature\` (\`lit\`)
+all support \`search\`, \`lucene\`, \`get\`, \`xml\`, \`html\`
 and \`changelog\`; legislation and case law add a few of their own. Learning one
-kind teaches the other three. \`ris search\` and \`ris lucene\` search across all
-four at once.
+kind teaches the other two. \`ris search\` and \`ris lucene\` search across all
+three at once.
 
 ### Where flags go
 
@@ -187,7 +187,7 @@ actually work.
 
 ### Addressing a document
 
-- **Case law, literature, directives:** a document number, e.g. \`STRE201770751\`.
+- **Case law, literature:** a document number, e.g. \`STRE201770751\`.
 - **Legislation:** an ELI at work, expression or manifestation level, with or
   without the \`eli/\` prefix, or a URL pasted from the browser or an API response —
   all are accepted anywhere an ELI is taken.
